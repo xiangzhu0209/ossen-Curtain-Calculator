@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="歐昇計價">
     
-    <title>歐昇窗簾計價神器</title>
+    <title>💵歐昇窗簾計價神器</title>
     <style>
         * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
         
@@ -285,8 +285,12 @@
         .numpad-btn:active { background: #e2e8f0; transform: translateY(2px); box-shadow: 0 0 0 #94a3b8; }
         .numpad-action { background: #ef4444; color: white; box-shadow: 0 2px 0 #b91c1c; }
         .numpad-action:active { background: #dc2626; box-shadow: 0 0 0 #b91c1c; }
-        .numpad-header-bar { display: flex; justify-content: flex-end; }
-        .btn-hide-numpad { background: #3b82f6; color: white; font-weight: bold; font-size: 16px; border: none; padding: 10px 20px; border-radius: 20px; box-shadow: 0 2px 0 #2563eb; }
+        
+        .numpad-header-bar { display: flex; justify-content: space-between; align-items: center; }
+        .btn-hide-numpad { background: #3b82f6; color: white; font-weight: bold; font-size: 16px; border: none; padding: 10px 20px; border-radius: 20px; box-shadow: 0 2px 0 #2563eb; cursor: pointer;}
+        .btn-hide-numpad:active { transform: translateY(2px); box-shadow: 0 0 0 transparent; }
+        .btn-clear-input { background: #fee2e2; color: #ef4444; font-weight: bold; font-size: 16px; border: none; padding: 10px 20px; border-radius: 20px; box-shadow: 0 2px 0 #fca5a5; cursor: pointer; }
+        .btn-clear-input:active { transform: translateY(2px); box-shadow: 0 0 0 transparent; }
     </style>
 </head>
 <body>
@@ -394,6 +398,7 @@
 
 <div class="numpad-drawer" id="numpad-drawer">
     <div class="numpad-header-bar">
+        <button class="btn-clear-input" ontouchstart="typeClear()" onclick="typeClear()">🗑 清除</button>
         <button class="btn-hide-numpad" onclick="hideNumpad()">完成 ⬇</button>
     </div>
     <div class="numpad-grid">
@@ -420,6 +425,32 @@
         loadHistory();
         toggleFields();
     };
+
+    /* 電腦鍵盤事件監聽 (Enter 跳轉, Delete 清除) */
+    document.addEventListener('keydown', function(e) {
+        if (e.target && e.target.classList.contains('numpad-target')) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                // 找出畫面上所有目前「可見」的目標輸入框
+                const inputs = Array.from(document.querySelectorAll('.numpad-target')).filter(el => el.offsetParent !== null);
+                const currentIndex = inputs.indexOf(e.target);
+                
+                if (currentIndex >= 0 && currentIndex < inputs.length - 1) {
+                    // 跳到下一個可見的輸入框
+                    inputs[currentIndex + 1].focus();
+                } else if (currentIndex === inputs.length - 1) {
+                    // 如果已經是最後一個輸入框，則隱藏虛擬鍵盤並執行計算
+                    e.target.blur();
+                    hideNumpad();
+                    calculate();
+                }
+            } else if (e.key === 'Delete') {
+                // Delete鍵清空整個輸入框
+                e.preventDefault();
+                e.target.value = '';
+            }
+        }
+    });
 
     /* 鍵盤邏輯 */
     document.querySelectorAll('.numpad-target').forEach(input => {
@@ -468,6 +499,14 @@
             activeInput.value = text.slice(0, start) + text.slice(end);
             activeInput.setSelectionRange(start, start);
         }
+    }
+
+    // 新增：手機端一鍵清空功能
+    function typeClear() {
+        if(event && event.type === 'touchstart') event.preventDefault();
+        if (!activeInput) return;
+        activeInput.value = '';
+        activeInput.focus();
     }
 
     /* 業務邏輯 */
