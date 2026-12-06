@@ -1,502 +1,746 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>掃碼打卡</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#181818">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="打卡">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet">
-<style>
-:root{--k:#181818;--c:#FFFEF9;--o:#BBB1A4;--line:rgba(187,177,164,.28)}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--k);color:var(--c)}
-body{font-family:"Noto Serif TC","Songti TC",serif;font-weight:300;line-height:1.7;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-main{max-width:640px;margin:0 auto;padding:28px 20px 60px}
-header{text-align:center;margin-bottom:28px}
-header h1{font-weight:300;font-size:22px;letter-spacing:.5em;margin:0 0 6px;padding-left:.5em}
-header .rule{width:36px;height:1px;background:var(--o);margin:10px auto}
-.mu{color:var(--o);font-size:13px;letter-spacing:.08em}
-.warn{color:#e0a8a0;font-size:13px}
-.tabs{display:flex;justify-content:center;gap:26px;border-bottom:1px solid var(--line);margin-bottom:24px}
-.tabs button{background:none;border:0;color:var(--o);font:inherit;font-size:15px;letter-spacing:.2em;padding:8px 2px;cursor:pointer;border-bottom:1px solid transparent;margin-bottom:-1px}
-.tabs button.on{color:var(--c);border-bottom-color:var(--c)}
-.tabs.sub{gap:20px}.tabs.sub button{font-size:14px;letter-spacing:.12em}
-.card{border:1px solid var(--line);padding:22px;margin-bottom:18px}
-.lab{font-size:12px;color:var(--o);letter-spacing:.25em;margin-bottom:8px}
-input,textarea,select{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--c);font:inherit;font-size:16px;padding:9px 2px;border-radius:0;outline:0}
-select option{background:var(--k);color:var(--c)}
-input:focus,textarea:focus{border-bottom-color:var(--o)}
-::placeholder{color:rgba(187,177,164,.55)}
-button.btn{width:100%;background:var(--c);color:var(--k);border:0;padding:15px;font:inherit;font-weight:600;font-size:16px;letter-spacing:.3em;cursor:pointer;margin-top:14px}
-button.btn.ghost{background:none;color:var(--c);border:1px solid var(--o)}
-button.btn:disabled{opacity:.5}
-button.lnk,a.lnk{background:none;border:0;color:var(--o);font:inherit;font-size:13px;letter-spacing:.1em;cursor:pointer;text-decoration:underline;text-underline-offset:4px;padding:4px 0;margin-right:10px}
-.row{display:flex;gap:14px;margin-bottom:10px;align-items:flex-end}.row .q{width:90px;flex:none}
-.big{font-size:30px;font-weight:300;letter-spacing:.08em;margin:2px 0}
-.log{border-top:1px solid var(--line);padding:14px 0}.log:first-of-type{border-top:0;padding-top:0}
-.tag{display:inline-block;border:1px solid var(--line);padding:0 10px;margin:3px 6px 3px 0;font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-weight:400;color:var(--o);letter-spacing:.12em;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);font-size:12px}
-td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
-tr.clk{cursor:pointer}tr.clk:hover td{background:rgba(187,177,164,.07)}
-.sc{overflow-x:auto}
-.qr{background:var(--c);padding:14px;width:fit-content;margin:14px auto 0;min-width:208px;min-height:208px}.qr svg{width:180px;height:180px;display:block}
-.err{color:#e0a8a0;font-size:14px;min-height:22px;margin-top:10px}
-#scan{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#sv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#scan .frame{position:relative;width:240px;height:240px;border:1px solid var(--c);box-shadow:0 0 0 100vmax rgba(24,24,24,.6)}
-#scan .stxt{position:absolute;top:calc(env(safe-area-inset-top,0px) + 48px);left:0;right:0;text-align:center;letter-spacing:.2em;text-shadow:0 0 8px #000}
-#scan .cx{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 32px);left:24px;right:24px;width:auto}
-#chkqr svg{width:240px;height:240px}#chkqr{min-width:268px;min-height:268px}
-@media print{body.pq{background:#fff;color:#000}body.pq *{visibility:hidden}body.pq #chkcard,body.pq #chkcard *{visibility:visible}
-body.pq #chkcard{position:absolute;left:0;top:0;width:100%;border:0;text-align:center}body.pq #chkcard .qr{background:#fff}body.pq #chkqr svg{width:420px;height:420px}
-body.pq #chkcard .btn,body.pq #chkcard .err{display:none}body.pq #chkcard .lab,body.pq #chkcard .mu{color:#000}}
-[hidden]{display:none!important}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="💵窗簾估價計算機">
+    
+    <title>💵歐昇窗簾計價神器</title>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #f1f5f9;
+            color: #1e293b; 
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            min-height: 100vh;
+            scroll-behavior: smooth;
+        }
+        
+        .container { 
+            background: white; 
+            padding: calc(15px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom)) 20px; 
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: padding-bottom 0.3s;
+        }
+
+        @media (min-width: 768px) {
+            body { padding: 40px 20px; background-color: #e2e8f0; }
+            .container { 
+                min-height: auto;
+                border-radius: 24px; 
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+                padding: 30px 40px; 
+            }
+        }
+        
+        /* 標題與紀錄按鈕區塊 */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-top: 10px;
+            margin-bottom: 25px;
+        }
+        h1 { 
+            font-size: 26px; 
+            color: #0f172a; 
+            margin: 0;
+            font-weight: 900;
+        }
+        .btn-open-history {
+            background: #e0e7ff;
+            color: #4338ca;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #c7d2fe;
+        }
+        .btn-open-history:active { transform: translateY(2px); box-shadow: 0 0 0 transparent; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        
+        label {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+        
+        select, input[type="text"] {
+            width: 100%;
+            padding: 16px 15px;
+            font-size: 22px;
+            color: #0f172a;
+            background-color: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.2s;
+            font-weight: 700;
+        }
+
+        .input-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        .input-group input, .input-group select { margin-bottom: 0 !important; }
+        .input-group input { flex: 2; text-align: center; font-size: 24px; letter-spacing: 1px; }
+        .input-group select { flex: 1; padding: 14px 8px; font-size: 18px; }
+
+        select:focus, input[type="text"]:focus {
+            border-color: #3b82f6;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .highlight-input { border-color: #fca5a5 !important; background-color: #fef2f2 !important; color: #b91c1c !important; }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            background-color: #fff1f2;
+            border: 2px solid #fecaca;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+        .checkbox-container input[type="checkbox"] {
+            width: 28px;
+            height: 28px;
+            margin-right: 12px;
+            accent-color: #ef4444;
+        }
+        .checkbox-container label {
+            margin-bottom: 0;
+            font-size: 18px;
+            color: #b91c1c;
+            cursor: pointer;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn { 
+            flex: 1;
+            padding: 18px; 
+            font-size: 22px; 
+            color: white; 
+            border: none; 
+            border-radius: 16px; 
+            cursor: pointer; 
+            font-weight: 900; 
+            touch-action: manipulation; 
+            transition: transform 0.1s;
+        }
+        .btn:active { transform: scale(0.97); }
+        
+        .btn-calc { background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); }
+        .btn-reset { background: linear-gradient(135deg, #94a3b8, #64748b); box-shadow: 0 4px 15px rgba(100, 116, 139, 0.3); flex: 0.5; }
+        
+        .result-card {
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 25px 20px;
+            border-radius: 16px;
+            font-size: 18px;
+            line-height: 1.8;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            display: none;
+            margin-bottom: 30px;
+        }
+
+        .result-total {
+            font-size: 36px;
+            color: #10b981;
+            text-align: center;
+            font-weight: 900;
+            border-bottom: 2px dashed #475569;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        .result-details { font-family: monospace; white-space: pre-wrap; color: #cbd5e1; }
+        .section-title { color: #3b82f6; font-weight: 800; font-size: 20px; margin-top: 10px; display: inline-block; }
+
+        /* --- 歷史紀錄彈出視窗 (Modal) --- */
+        .history-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100dvh;
+            background: rgba(15, 23, 42, 0.6);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .history-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .history-panel {
+            background: #f1f5f9;
+            width: 100%;
+            height: 85dvh;
+            max-width: 600px;
+            margin: 0 auto;
+            border-radius: 24px 24px 0 0;
+            padding: 25px 20px calc(20px + env(safe-area-inset-bottom));
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        .history-overlay.active .history-panel { transform: translateY(0); }
+        
+        .history-header-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+        .history-header-box h2 { margin: 0; font-size: 22px; color: #1e293b; }
+        .history-actions { display: flex; gap: 10px; }
+        
+        .btn-clear-history { background: #fee2e2; color: #ef4444; border: none; padding: 8px 15px; border-radius: 12px; font-weight: bold; cursor: pointer; }
+        .btn-close-history { background: #cbd5e1; color: #334155; border: none; padding: 8px 15px; border-radius: 12px; font-weight: bold; cursor: pointer; }
+        
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .history-empty {
+            text-align: center;
+            color: #94a3b8;
+            margin-top: 50px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .history-item {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        .history-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .history-time { font-size: 13px; color: #64748b; margin-top: 4px; }
+        .history-category { font-size: 18px; font-weight: 900; color: #0f172a; }
+        .history-size { font-size: 15px; color: #475569; margin-bottom: 12px; font-weight: bold; }
+        .history-total { font-size: 22px; font-weight: 900; color: #10b981; }
+        
+        .history-details-btn {
+            background: #f1f5f9; border: none; color: #3b82f6; width: 100%;
+            font-size: 15px; font-weight: bold; padding: 10px; border-radius: 10px; cursor: pointer;
+        }
+        .history-details-content {
+            display: none; background: #1e293b; color: #cbd5e1; padding: 15px;
+            border-radius: 12px; margin-top: 10px; font-family: monospace; font-size: 14px;
+            white-space: pre-wrap; line-height: 1.6;
+        }
+
+        /* 虛擬鍵盤 */
+        .numpad-drawer {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: #cbd5e1;
+            padding: 15px 12px calc(15px + env(safe-area-inset-bottom));
+            box-shadow: 0 -5px 25px rgba(0,0,0,0.15); transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            z-index: 1000; display: flex; flex-direction: column; gap: 10px;
+        }
+        .numpad-drawer.active { transform: translateY(0); }
+        @media (min-width: 768px) { .numpad-drawer { display: none !important; } }
+
+        .numpad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .numpad-btn {
+            background: white; border: none; border-radius: 12px; padding: 15px 0;
+            font-size: 28px; font-weight: 800; color: #1e293b; box-shadow: 0 2px 0 #94a3b8;
+            touch-action: manipulation; cursor: pointer;
+        }
+        .numpad-btn:active { background: #e2e8f0; transform: translateY(2px); box-shadow: 0 0 0 #94a3b8; }
+        .numpad-action { background: #ef4444; color: white; box-shadow: 0 2px 0 #b91c1c; }
+        .numpad-action:active { background: #dc2626; box-shadow: 0 0 0 #b91c1c; }
+        
+        .numpad-header-bar { display: flex; justify-content: space-between; align-items: center; }
+        .btn-hide-numpad { background: #3b82f6; color: white; font-weight: bold; font-size: 16px; border: none; padding: 10px 20px; border-radius: 20px; box-shadow: 0 2px 0 #2563eb; cursor: pointer;}
+        .btn-hide-numpad:active { transform: translateY(2px); box-shadow: 0 0 0 transparent; }
+        .btn-clear-input { background: #fee2e2; color: #ef4444; font-weight: bold; font-size: 16px; border: none; padding: 10px 20px; border-radius: 20px; box-shadow: 0 2px 0 #fca5a5; cursor: pointer; }
+        .btn-clear-input:active { transform: translateY(2px); box-shadow: 0 0 0 transparent; }
+    </style>
 </head>
 <body>
-<main>
-<header><h1>打卡</h1><div class="rule"></div><div class="mu" id="sub">TIME &amp; WORK RECORD</div></header>
 
-<!-- 登入 -->
-<section id="login" hidden>
-  <div class="card">
-    <div class="lab">帳號</div><input id="lu" autocomplete="username" autocapitalize="none" placeholder="員工帳號">
-    <div class="lab" style="margin-top:18px">密碼</div><input id="lp" type="password" autocomplete="current-password" placeholder="密碼">
-    <button class="btn" id="lb">登入</button>
-    <div class="err" id="le"></div>
-  </div>
-</section>
-
-<!-- 主畫面 -->
-<section id="app" hidden>
-  <div class="tabs"><button data-t="today" class="on">打卡</button><button data-t="mine">紀錄</button><button data-t="admin" id="tabA" hidden>後台</button><button id="out">登出</button></div>
-
-  <div id="today">
-    <div class="card">
-      <div id="who" class="lab"></div>
-      <div id="st" class="big"></div>
-      <div id="st2" class="mu"></div>
-      <button class="btn" id="inB">上班打卡</button>
-      <button class="btn" id="outP" hidden>下班打卡</button>
+<div class="container" id="main-container">
+    <div class="header-row">
+        <h1>歐昇窗簾計價神器</h1>
+        <button class="btn-open-history" onclick="openHistory()">📜 紀錄</button>
     </div>
-    <div class="card" id="rep" hidden>
-      <div class="lab">這段時間的工作量</div>
-      <div id="rows"></div>
-      <button class="lnk" id="addR">＋ 新增一項</button>
-      <div class="lab" style="margin-top:18px">備註</div><textarea id="note" rows="2" placeholder="選填"></textarea>
-      <button class="btn" id="outB">下班打卡並送出</button>
-      <datalist id="dl"></datalist>
+
+    <div class="form-group">
+        <label>產品分類</label>
+        <select id="category" onchange="toggleFields()">
+            <option value="five">五尺布 (折景/蛇簾)</option>
+            <option value="nine">九呎布 (折景/蛇簾)</option>
+            <option value="fixed">定寬布 / 九呎布橫車</option>
+            <option value="roll">捲材類 (捲簾/調光/百葉/風琴)</option>
+            <option value="door">拉門</option>
+        </select>
     </div>
-    <div class="err" id="te"></div>
-  </div>
 
-  <div id="mine" hidden><div class="card" id="ml"></div></div>
-
-  <div id="admin" hidden>
-    <div class="tabs sub"><button data-a="list" class="on">員工紀錄</button><button data-a="mgr">員工管理</button><button data-a="qrs">QR code</button></div>
-
-    <!-- 員工紀錄：總表 -->
-    <div id="a-list">
-      <div id="a-sum">
-        <div class="card">
-          <div class="lab">月份</div><input type="month" id="mon">
-          <div class="sc" style="margin-top:16px"><table id="sum"></table></div>
-          <div class="mu" style="margin-top:8px">點選員工可單獨查看其打卡與工作內容</div>
-          <button class="btn ghost" id="csvAll">匯出全員時數彙總</button>
-          <button class="btn ghost" id="csvWk">匯出車工完成數量（全員）</button>
+    <div class="form-group">
+        <label>寬度</label>
+        <div class="input-group">
+            <input type="text" id="width" class="numpad-target" inputmode="none" placeholder="輸入數值">
+            <select id="unit-w">
+                <option value="cm">公分 (cm)</option>
+                <option value="ft">台尺</option>
+            </select>
         </div>
-      </div>
-      <!-- 單一員工 -->
-      <div id="a-det" hidden>
-        <div class="card">
-          <button class="lnk" id="back">← 回員工列表</button>
-          <div id="dname" class="big" style="font-size:22px;margin-top:6px"></div>
-          <div class="row" style="margin-top:12px">
-            <div style="flex:1"><div class="lab">期間</div><select id="dper"><option value="month">指定月份</option><option value="all">全部期間</option></select></div>
-            <div style="flex:1" id="dmonw"><div class="lab">月份</div><input type="month" id="dmon"></div>
-          </div>
-          <div id="dsum" style="margin-top:12px"></div>
-        </div>
-        <div class="card" id="ditemsC" hidden>
-          <div class="lab">完成數量彙總</div>
-          <div class="sc"><table id="ditems"></table></div>
-          <button class="btn ghost" id="expItems">匯出完成數量</button>
-        </div>
-        <div class="card">
-          <div class="lab">打卡明細</div>
-          <div id="dlogs"></div>
-          <button class="btn ghost" id="expDet">匯出明細（打卡＋工作內容）</button>
-        </div>
-      </div>
     </div>
 
-    <!-- 員工管理 -->
-    <div id="a-mgr" hidden>
-      <div class="card">
-        <div class="lab">新增員工帳號</div>
-        <div class="row"><input id="nu" placeholder="帳號（英數）" autocapitalize="none"><input id="nn" placeholder="姓名"></div>
-        <div class="row"><input id="np" type="password" placeholder="初始密碼（至少 6 碼）" autocomplete="new-password"><select id="nt" style="width:130px;flex:none"><option value="worker">車工</option><option value="regular">正職</option><option value="regworker">正職車工</option></select></div>
-        <button class="btn ghost" id="nb">建立員工</button>
-        <div class="err" id="ne"></div>
-      </div>
-      <div class="card"><div class="lab">員工資料</div><div class="sc"><div id="ul"></div></div></div>
+    <div class="form-group">
+        <label>高度</label>
+        <div class="input-group">
+            <input type="text" id="height" class="numpad-target" inputmode="none" placeholder="輸入數值">
+            <select id="unit-h">
+                <option value="cm">公分 (cm)</option>
+                <option value="ft">台尺</option>
+            </select>
+        </div>
     </div>
 
-    <!-- QR -->
-    <div id="a-qrs" hidden>
-      <div class="card" id="chkcard" style="text-align:center">
-        <div class="lab">檢查 QR（正職、正職車工上班時掃描）</div>
-        <div class="mu">貼在現場。第一次使用請先按「產生檢查 QR」</div>
-        <div class="qr" id="chkqr"></div>
-        <button class="btn ghost" id="chkgen">產生／重新產生檢查 QR</button>
-        <button class="btn ghost" id="chkprint">列印檢查 QR（建議用紙本，不要用螢幕）</button>
-        <div class="err" id="chke"></div>
-      </div>
-      <div class="card" style="text-align:center">
-        <div class="lab">網站 QR（開啟打卡頁面）</div>
-        <div class="mu">員工第一次掃描後開啟，並加入主畫面</div>
-        <div class="qr" id="siteqr"></div>
-      </div>
+    <div class="form-group" id="min-area-group" style="display: none;">
+        <label>最低才數防呆</label>
+        <input type="text" id="min-area" class="numpad-target" inputmode="none" value="15">
     </div>
-  </div>
-</section>
-</main>
 
-<!-- 掃描檢查 QR -->
-<div id="scan" hidden>
-  <video id="sv" muted playsinline></video>
-  <div class="frame"></div>
-  <div class="stxt" id="sst">請掃描現場的「檢查 QR」</div>
-  <button class="btn ghost cx" id="sc">取消</button>
+    <div class="form-row">
+        <div style="flex: 1;">
+            <label>基本單價</label>
+            <input type="text" id="unit-price" class="numpad-target" inputmode="none" placeholder="如: 150">
+        </div>
+        <div style="flex: 1;">
+            <label>附加單價 (+)</label>
+            <input type="text" id="extra-price" class="numpad-target highlight-input" inputmode="none" placeholder="如: 30" value="0">
+        </div>
+    </div>
+
+    <div class="form-row" id="fabric-settings" style="display: flex;">
+        <div style="flex: 1;">
+            <label>布料倍數</label>
+            <input type="text" id="multiplier" class="numpad-target" inputmode="none" value="2.0">
+        </div>
+        <div style="flex: 1;">
+            <label>軌道單價</label>
+            <input type="text" id="track-price" class="numpad-target" inputmode="none" value="80">
+        </div>
+    </div>
+
+    <div class="form-group" id="fabric-height-group" style="display: none;">
+        <label>布料捲軸高度 (cm) <span style="color: #ef4444; font-size: 14px;">※橫車/定寬專用</span></label>
+        <input type="text" id="fabric-roll-h" class="numpad-target highlight-input" inputmode="none" value="280">
+    </div>
+
+    <label class="checkbox-container" id="lead-hem-group">
+        <input type="checkbox" id="add-lead-hem">
+        <span style="font-weight: 800;">➕ 底部加鉛條 </span>
+    </label>
+
+    <div class="btn-group">
+        <button class="btn btn-reset" onclick="resetForm()">🔄 重設</button>
+        <button class="btn btn-calc" onclick="calculate()">💰 立即計算</button>
+    </div>
+
+    <div id="result-card" class="result-card">
+        <div id="result-total" class="result-total">NT$ 0</div>
+        <div id="result-details" class="result-details"></div>
+    </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<div class="history-overlay" id="history-modal">
+    <div class="history-panel">
+        <div class="history-header-box">
+            <h2>🕒 最近計價紀錄</h2>
+            <div class="history-actions">
+                <button class="btn-clear-history" onclick="clearHistory()">🗑 清空</button>
+                <button class="btn-close-history" onclick="closeHistory()">關閉</button>
+            </div>
+        </div>
+        <div class="history-list" id="history-list">
+            </div>
+    </div>
+</div>
+
+<div class="numpad-drawer" id="numpad-drawer">
+    <div class="numpad-header-bar">
+        <button class="btn-clear-input" ontouchstart="typeClear()" onclick="typeClear()">🗑 清除</button>
+        <button class="btn-hide-numpad" onclick="hideNumpad()">完成 ⬇</button>
+    </div>
+    <div class="numpad-grid">
+        <button class="numpad-btn" ontouchstart="typeNum('1')" onclick="typeNum('1')">1</button>
+        <button class="numpad-btn" ontouchstart="typeNum('2')" onclick="typeNum('2')">2</button>
+        <button class="numpad-btn" ontouchstart="typeNum('3')" onclick="typeNum('3')">3</button>
+        <button class="numpad-btn" ontouchstart="typeNum('4')" onclick="typeNum('4')">4</button>
+        <button class="numpad-btn" ontouchstart="typeNum('5')" onclick="typeNum('5')">5</button>
+        <button class="numpad-btn" ontouchstart="typeNum('6')" onclick="typeNum('6')">6</button>
+        <button class="numpad-btn" ontouchstart="typeNum('7')" onclick="typeNum('7')">7</button>
+        <button class="numpad-btn" ontouchstart="typeNum('8')" onclick="typeNum('8')">8</button>
+        <button class="numpad-btn" ontouchstart="typeNum('9')" onclick="typeNum('9')">9</button>
+        <button class="numpad-btn" ontouchstart="typeNum('.')" onclick="typeNum('.')">.</button>
+        <button class="numpad-btn" ontouchstart="typeNum('0')" onclick="typeNum('0')">0</button>
+        <button class="numpad-btn numpad-action" ontouchstart="typeBackspace()" onclick="typeBackspace()">⌫</button>
+    </div>
+</div>
+
 <script>
-/* ===== Firebase 設定（只貼設定值，不要貼 Firebase 提供的整段範例程式） ===== */
-const firebaseConfig = {
-  apiKey: "AIzaSyD-X1JKka7C130SpbZYx0Sq9HqwXN8FNXM",
-  authDomain: "check-in-41e70.firebaseapp.com",
-  projectId: "check-in-41e70",
-  storageBucket: "check-in-41e70.firebasestorage.app",
-  messagingSenderId: "883399782236",
-  appId: "1:883399782236:web:d751119356fa5ca80f9b99"
-};
-/* ================================================================= */
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-const DOMAIN='@checkin.app';
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue;
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let uid,prof={},myLogs=[],users=[],monLogs=[],unsubs=[],cur=null,curLogs=[];
+    let activeInput = null;
+    let historyRecords = [];
 
-/* ---- 員工類型 ----
-   worker 車工：打卡、下班填工作內容
-   regular 正職：上班掃檢查 QR、下班記錄定位
-   regworker 正職車工：上班掃檢查 QR、下班記錄定位＋填工作內容 */
-const TN={worker:'車工',regular:'正職',regworker:'正職車工'};
-const tn=t=>TN[t]||'正職';
-const needQR=t=>t!=='worker';
-const needContent=t=>t==='worker'||t==='regworker';
+    window.onload = function() {
+        loadHistory();
+        toggleFields();
+    };
 
-/* ---- 時間計算 ----
-   打卡時數：實際上下班時間差。
-   實際工時：上班時間往後進位到 :00/:30，下班時間往前捨去到 :00/:30，再相減。
-   例：10:20–18:35 → 10:30–18:30 → 8 小時 */
-const ceil30=t=>{const d=new Date(t);d.setSeconds(0,0);const r=d.getMinutes()%30;if(r)d.setMinutes(d.getMinutes()+30-r);return d.getTime()};
-const floor30=t=>{const d=new Date(t);d.setSeconds(0,0);d.setMinutes(d.getMinutes()-d.getMinutes()%30);return d.getTime()};
-const calc=(s,e)=>{const es=ceil30(s),ee=floor30(e);return{effStart:es,effEnd:ee,punchMin:Math.max(0,Math.round((e-s)/60000)),effMin:Math.max(0,Math.round((ee-es)/60000))}};
-const hm=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return p(d.getHours())+':'+p(d.getMinutes())};
-const md=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
-const ymd=t=>{const d=new Date(t);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()};
-const pm=m=>Math.floor(m/60)+' 小時 '+(m%60)+' 分';
-const h=m=>+(m/60).toFixed(2);
-const eh=m=>h(m)+' 小時';
-const ym=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-const rng=v=>{const [y,m]=v.split('-').map(Number);return[new Date(y,m-1,1).getTime(),new Date(y,m,1).getTime()]};
-const tags=l=>(l.items||[]).map(i=>`<span class="tag">${esc(i.name)} × ${esc(i.qty)}</span>`).join('');
-const locHtml=l=>l.loc?`<a class="lnk" href="https://www.google.com/maps?q=${Number(l.loc.lat)},${Number(l.loc.lng)}" target="_blank" rel="noopener">下班定位 ↗</a><span class="mu">±${Number(l.loc.acc)||'?'} 公尺</span>`:(l.locErr?'<span class="warn">下班未取得定位</span>':'');
-const logHtml=(l,adm)=>`<div class="log"><div>${md(l.start)}　${hm(l.start)} – ${hm(l.end)}</div>
-<div class="mu">打卡 ${pm(l.punchMin)}　｜　計算 ${hm(l.effStart)}–${hm(l.effEnd)}　實際工時 ${eh(l.effMin)}</div>
-<div>${tags(l)}</div>${l.note?`<div class="mu">${esc(l.note)}</div>`:''}${adm?`<div>${locHtml(l)}<button class="lnk" data-del="${l.id}">刪除</button></div>`:''}</div>`;
-const dl=(name,rows)=>{
-  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
-};
-const qrSvg=t=>{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({scalable:true})};
+    /* 電腦鍵盤事件監聽 (Enter 跳轉, Delete 清除) */
+    document.addEventListener('keydown', function(e) {
+        if (e.target && e.target.classList.contains('numpad-target')) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                // 找出畫面上所有目前「可見」的目標輸入框
+                const inputs = Array.from(document.querySelectorAll('.numpad-target')).filter(el => el.offsetParent !== null);
+                const currentIndex = inputs.indexOf(e.target);
+                
+                if (currentIndex >= 0 && currentIndex < inputs.length - 1) {
+                    // 跳到下一個可見的輸入框
+                    inputs[currentIndex + 1].focus();
+                } else if (currentIndex === inputs.length - 1) {
+                    // 如果已經是最後一個輸入框，則隱藏虛擬鍵盤並執行計算
+                    e.target.blur();
+                    hideNumpad();
+                    calculate();
+                }
+            } else if (e.key === 'Delete') {
+                // Delete鍵清空整個輸入框
+                e.preventDefault();
+                e.target.value = '';
+            }
+        }
+    });
 
-/* ---- 登入 ---- */
-$('#lb').onclick=async()=>{
-  const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;$('#le').textContent='';
-  if(!u||!p)return;
-  try{await auth.signInWithEmailAndPassword(u.includes('@')?u:u+DOMAIN,p)}catch(e){
-    const M={'auth/invalid-credential':'帳號或密碼錯誤','auth/wrong-password':'帳號或密碼錯誤','auth/user-not-found':'帳號或密碼錯誤','auth/invalid-email':'帳號格式不正確',
-      'auth/operation-not-allowed':'Firebase 尚未啟用「電子郵件/密碼」登入','auth/network-request-failed':'網路連線失敗','auth/too-many-requests':'嘗試次數過多，請稍後再試'};
-    $('#le').textContent=(M[e.code]||'登入失敗')+'（'+(e.code||e.message)+'）';
-  }
-};
-$('#out').onclick=()=>auth.signOut();
-auth.onAuthStateChanged(async u=>{
-  unsubs.forEach(f=>f());unsubs=[];
-  if(!u){$('#app').hidden=true;$('#login').hidden=false;return}
-  uid=u.uid;
-  let s;
-  try{s=await db.collection('users').doc(uid).get()}catch(e){
-    $('#le').textContent=(e.code==='permission-denied'?'沒有讀取權限：請確認已貼上 Firestore 規則':'讀取員工資料失敗')+'（'+(e.code||e.message)+'）';
-    auth.signOut();return}
-  if(!s.exists){$('#le').textContent='此帳號尚未建立員工資料（Firestore 的 users 集合沒有對應這個帳號 UID 的文件）';auth.signOut();return}
-  if(s.data().active===false){$('#le').textContent='此帳號已停用，請聯絡管理者';auth.signOut();return}
-  $('#login').hidden=true;$('#app').hidden=false;
-  unsubs.push(db.collection('users').doc(uid).onSnapshot(d=>{prof=d.data()||{};$('#tabA').hidden=prof.role!=='admin';renderToday()}));
-  unsubs.push(db.collection('logs').where('uid','==',uid).onSnapshot(q=>{
-    myLogs=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.start-a.start);renderMine();
-    const set=new Set();myLogs.forEach(l=>(l.items||[]).forEach(i=>set.add(i.name)));
-    $('#dl').innerHTML=[...set].map(n=>`<option value="${esc(n)}">`).join('')}));
-});
+    /* 鍵盤邏輯 */
+    document.querySelectorAll('.numpad-target').forEach(input => {
+        input.addEventListener('focus', function() {
+            activeInput = this;
+            if (window.innerWidth < 768) {
+                document.getElementById('numpad-drawer').classList.add('active');
+                document.getElementById('main-container').style.paddingBottom = "350px";
+                setTimeout(() => {
+                    this.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 300);
+            }
+        });
+    });
 
-/* ---- 掃檢查 QR ---- */
-let BD=null;try{if('BarcodeDetector' in window)BD=new BarcodeDetector({formats:['qr_code']})}catch(e){BD=null}
-function scanQR(){return new Promise(async(resolve,reject)=>{
-  const st=t=>{$('#sst').textContent=t};
-  let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
-  catch(e){try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}catch(e2){reject(new Error('cam'));return}}
-  const v=$('#sv'),ov=$('#scan');ov.hidden=false;v.srcObject=stream;st('請對準檢查 QR…');
-  try{const tr=stream.getVideoTracks()[0];await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
-  try{await v.play()}catch(e){}
-  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
-  let on=true,wrongAt=0;
-  const stop=()=>{on=false;stream.getTracks().forEach(t=>t.stop());v.srcObject=null;ov.hidden=true};
-  $('#sc').onclick=()=>{stop();reject(new Error('cancel'))};
-  const tick=async()=>{
-    if(!on)return;
-    if(v.readyState>=2&&v.videoWidth){
-      let txt=null;
-      try{
-        if(BD){const r=await BD.detect(v);if(r.length)txt=r[0].rawValue}
-        else if(typeof jsQR==='function'){
-          const k=Math.min(1,1024/v.videoWidth);c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);
-          x.drawImage(v,0,0,c.width,c.height);
-          const im=x.getImageData(0,0,c.width,c.height),r=jsQR(im.data,im.width,im.height,{inversionAttempts:'attemptBoth'});
-          if(r)txt=r.data;
-        }else{st('掃碼元件載入失敗，請連上網路後重新開啟 App')}
-      }catch(e){}
-      if(!on)return;
-      if(txt!==null){
-        if(txt.startsWith('CHKIN:')){stop();resolve(txt.slice(6));return}
-        st('這不是檢查 QR，請掃現場張貼的「檢查 QR」');wrongAt=Date.now();
-      }else if(Date.now()-wrongAt>2500&&typeof jsQR==='function'||BD&&Date.now()-wrongAt>2500)st('請對準檢查 QR，距離約 15–30 公分…');
+    function hideNumpad() {
+        document.getElementById('numpad-drawer').classList.remove('active');
+        document.getElementById('main-container').style.paddingBottom = "calc(20px + env(safe-area-inset-bottom))";
+        if (activeInput) {
+            activeInput.blur();
+            activeInput = null;
+        }
     }
-    setTimeout(tick,BD?100:140);
-  };
-  tick();
-})}
-const getLoc=()=>new Promise(res=>{
-  if(!navigator.geolocation)return res({err:'unsupported'});
-  navigator.geolocation.getCurrentPosition(
-    p=>res({loc:{lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}}),
-    e=>res({err:e.code===1?'denied':e.code===3?'timeout':'unavailable'}),
-    {enableHighAccuracy:true,timeout:12000,maximumAge:0});
-});
 
-/* ---- 打卡 ---- */
-function renderToday(){
-  const t=prof.type,nc=needContent(t);
-  $('#who').textContent=(prof.name||'')+'　·　'+tn(t);
-  if(prof.openStart){
-    $('#st').textContent='上班中';$('#st2').textContent='自 '+md(prof.openStart)+' '+hm(prof.openStart)+' 起';
-    $('#inB').hidden=true;$('#outP').hidden=nc;$('#rep').hidden=!nc;
-    if(nc&&!$('#rows').children.length)addRow();
-  }else{$('#st').textContent='尚未上班';$('#st2').textContent='';$('#inB').hidden=false;$('#outP').hidden=true;$('#rep').hidden=true}
-}
-function addRow(){
-  const r=document.createElement('div');r.className='row';
-  r.innerHTML='<input class="n" list="dl" placeholder="項目" maxlength="40"><input class="q" type="number" inputmode="decimal" min="0" step="any" placeholder="數量"><button class="lnk" aria-label="刪除">×</button>';
-  r.querySelector('button').onclick=()=>{r.remove();if(!$('#rows').children.length)addRow()};
-  $('#rows').appendChild(r);
-}
-$('#addR').onclick=addRow;
-$('#inB').onclick=async()=>{
-  const b=$('#inB');$('#te').textContent='';b.disabled=true;
-  try{
-    const upd={};
-    if(needQR(prof.type))upd.qr=await scanQR();
-    upd.openStart=Date.now();
-    await db.collection('users').doc(uid).update(upd);
-  }catch(e){
-    $('#te').textContent=e.message==='cancel'?'':e.message==='cam'?'無法開啟相機，請在瀏覽器或系統設定允許相機權限':e.code==='permission-denied'?'檢查 QR 不正確或已失效，請掃描現場最新的 QR':'打卡失敗，請再試一次';
-  }
-  b.disabled=false;
-};
-async function doOut(items,note,btn){
-  $('#te').textContent='';btn.disabled=true;
-  try{
-    const extra={};
-    if(needQR(prof.type)){
-      $('#te').textContent='定位中…';
-      const r=await getLoc();$('#te').textContent='';
-      if(r.loc)extra.loc=r.loc;else extra.locErr=r.err;
+    function typeNum(val) {
+        if(event.type === 'touchstart') event.preventDefault(); 
+        if (!activeInput) return;
+        let start = activeInput.selectionStart;
+        let end = activeInput.selectionEnd;
+        let text = activeInput.value;
+        if (val === '.' && text.includes('.')) return;
+        activeInput.value = text.slice(0, start) + val + text.slice(end);
+        activeInput.setSelectionRange(start + 1, start + 1);
     }
-    const end=Date.now(),start=prof.openStart,batch=db.batch();
-    batch.set(db.collection('logs').doc(),{uid,name:prof.name,type:prof.type||'regular',start,end,items,note,...calc(start,end),...extra});
-    batch.update(db.collection('users').doc(uid),{openStart:FV.delete(),qr:FV.delete()});
-    await batch.commit();$('#rows').innerHTML='';$('#note').value='';
-    if(extra.locErr)$('#te').textContent='已下班打卡，但未取得定位（請開啟手機定位與瀏覽器定位權限）';
-  }catch(e){$('#te').textContent='送出失敗，請再試一次'}
-  btn.disabled=false;
-}
-$('#outB').onclick=()=>{
-  const items=[...$('#rows').children].map(r=>({name:r.querySelector('.n').value.trim(),qty:Number(r.querySelector('.q').value)})).filter(i=>i.name&&i.qty>0);
-  if(!items.length){$('#te').textContent='請至少填寫一項完成內容才能下班打卡';return}
-  doOut(items,$('#note').value.trim(),$('#outB'));
-};
-$('#outP').onclick=()=>doOut([],'',$('#outP'));
-function renderMine(){$('#ml').innerHTML=myLogs.length?myLogs.map(l=>logHtml(l)).join(''):'<div class="mu">尚無紀錄</div>'}
 
-/* ---- 分頁 ---- */
-document.querySelectorAll('.tabs button[data-t]').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tabs button[data-t]').forEach(x=>x.classList.toggle('on',x===b));
-  ['today','mine','admin'].forEach(t=>$('#'+t).hidden=t!==b.dataset.t);
-  if(b.dataset.t==='admin')loadAdmin();
-});
-document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x===b));
-  ['list','mgr','qrs'].forEach(t=>$('#a-'+t).hidden=t!==b.dataset.a);
-  if(b.dataset.a==='qrs')loadQR();
-});
+    function typeBackspace() {
+        if(event.type === 'touchstart') event.preventDefault();
+        if (!activeInput) return;
+        let start = activeInput.selectionStart;
+        let end = activeInput.selectionEnd;
+        let text = activeInput.value;
+        if (start === end && start > 0) {
+            activeInput.value = text.slice(0, start - 1) + text.slice(end);
+            activeInput.setSelectionRange(start - 1, start - 1);
+        } else if (start !== end) {
+            activeInput.value = text.slice(0, start) + text.slice(end);
+            activeInput.setSelectionRange(start, start);
+        }
+    }
 
-/* ---- 後台：員工列表（月總表） ---- */
-$('#mon').value=ym();$('#dmon').value=ym();
-$('#mon').onchange=loadAdmin;
-async function loadAdmin(){
-  const [a,z]=rng($('#mon').value);
-  try{
-    const [us,ls]=await Promise.all([db.collection('users').get(),db.collection('logs').where('start','>=',a).where('start','<',z).get()]);
-    users=us.docs.map(d=>({id:d.id,...d.data()}));
-    monLogs=ls.docs.map(d=>({id:d.id,...d.data()})).sort((p,q)=>q.start-p.start);
-    renderList();renderMgr();if(cur&&!$('#a-det').hidden)renderDet();
-  }catch(e){$('#sum').innerHTML='<tr><td class="mu">讀取失敗：'+esc(e.message)+'</td></tr>'}
-}
-function monthStats(){const g={};monLogs.forEach(l=>{const s=g[l.uid]||(g[l.uid]={n:0,p:0,e:0});s.n++;s.p+=l.punchMin;s.e+=l.effMin});return g}
-function renderList(){
-  const g=monthStats();
-  const rows=users.filter(u=>u.role!=='admin'||g[u.id]).sort((a,b)=>(a.name||'').localeCompare(b.name||'','zh-Hant'));
-  $('#sum').innerHTML='<tr><th>員工</th><th>類型</th><th>筆數</th><th>打卡時數</th><th>實際工時</th></tr>'+
-    (rows.map(u=>{const s=g[u.id]||{n:0,p:0,e:0};return `<tr class="clk" data-emp="${u.id}"><td>${esc(u.name||'')}${u.active===false?' <span class="mu">（停用）</span>':''}</td><td>${tn(u.type)}</td><td>${s.n}</td><td>${h(s.p)}</td><td>${h(s.e)}</td></tr>`}).join('')||'<tr><td colspan="5" class="mu">尚無員工</td></tr>');
-  document.querySelectorAll('[data-emp]').forEach(r=>r.onclick=()=>openEmp(r.dataset.emp));
-}
-$('#csvAll').onclick=()=>{
-  const g=monthStats(),r=[['員工','類型','筆數','打卡時數(小時)','實際工時(小時)']];
-  users.filter(u=>u.role!=='admin'||g[u.id]).forEach(u=>{const s=g[u.id]||{n:0,p:0,e:0};r.push([u.name,tn(u.type),s.n,h(s.p),h(s.e)])});
-  dl('時數彙總-'+$('#mon').value,r);
-};
-$('#csvWk').onclick=()=>{
-  const m={};
-  monLogs.forEach(l=>(l.items||[]).forEach(i=>{const k=l.uid+'\u0001'+i.name;const o=m[k]||(m[k]={uid:l.uid,name:i.name,q:0,n:0});o.q+=i.qty;o.n++}));
-  const nm=id=>(users.find(u=>u.id===id)||{});
-  const r=[['員工','類型','項目','完成數量合計','次數']];
-  Object.values(m).sort((a,b)=>(nm(a.uid).name||'').localeCompare(nm(b.uid).name||'','zh-Hant')||a.name.localeCompare(b.name,'zh-Hant')).forEach(o=>r.push([nm(o.uid).name||'',tn(nm(o.uid).type),o.name,+o.q.toFixed(4),o.n]));
-  dl('車工完成數量-'+$('#mon').value,r);
-};
+    // 新增：手機端一鍵清空功能
+    function typeClear() {
+        if(event && event.type === 'touchstart') event.preventDefault();
+        if (!activeInput) return;
+        activeInput.value = '';
+        activeInput.focus();
+    }
 
-/* ---- 後台：單一員工 ---- */
-async function openEmp(id){
-  cur=id;$('#a-sum').hidden=true;$('#a-det').hidden=false;
-  $('#dlogs').textContent='載入中…';
-  try{
-    const q=await db.collection('logs').where('uid','==',id).get();
-    curLogs=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.start-a.start);
-    renderDet();
-  }catch(e){$('#dlogs').textContent='讀取失敗：'+e.message}
-}
-$('#back').onclick=()=>{cur=null;$('#a-det').hidden=true;$('#a-sum').hidden=false};
-$('#dper').onchange=()=>{$('#dmonw').hidden=$('#dper').value==='all';renderDet()};
-$('#dmon').onchange=renderDet;
-const detLogs=()=>{if($('#dper').value==='all')return curLogs;const [a,z]=rng($('#dmon').value);return curLogs.filter(l=>l.start>=a&&l.start<z)};
-const detLabel=()=>$('#dper').value==='all'?'全部':$('#dmon').value;
-const curUser=()=>users.find(x=>x.id===cur)||{};
-function itemTotals(ls){const m={};ls.forEach(l=>(l.items||[]).forEach(i=>{const o=m[i.name]||(m[i.name]={q:0,n:0});o.q+=i.qty;o.n++}));return Object.entries(m).sort((a,b)=>a[0].localeCompare(b[0],'zh-Hant'))}
-function renderDet(){
-  const u=curUser(),ls=detLogs(),nc=needContent(u.type);
-  let p=0,e=0;ls.forEach(l=>{p+=l.punchMin;e+=l.effMin});
-  $('#dname').textContent=(u.name||'')+'　·　'+tn(u.type);
-  $('#dsum').innerHTML=`<div class="mu">${ls.length} 筆　打卡時數 ${h(p)} 小時　實際工時 ${h(e)} 小時</div>`;
-  $('#ditemsC').hidden=!nc;
-  if(nc){const t=itemTotals(ls);$('#ditems').innerHTML='<tr><th>項目</th><th>完成數量合計</th><th>次數</th></tr>'+(t.map(([k,o])=>`<tr><td>${esc(k)}</td><td>${+o.q.toFixed(4)}</td><td>${o.n}</td></tr>`).join('')||'<tr><td colspan="3" class="mu">此期間無工作內容</td></tr>')}
-  $('#dlogs').innerHTML=ls.length?ls.map(l=>logHtml(l,true)).join(''):'<div class="mu">此期間無紀錄</div>';
-  document.querySelectorAll('#dlogs [data-del]').forEach(b=>b.onclick=async()=>{
-    if(!confirm('確定刪除這筆紀錄？'))return;
-    await db.collection('logs').doc(b.dataset.del).delete();openEmp(cur);loadAdmin()});
-}
-$('#expDet').onclick=()=>{
-  const u=curUser(),r=[['日期','上班','下班','打卡時數(小時)','計算起','計算迄','實際工時(小時)','項目','數量','備註','下班定位緯度','下班定位經度','定位誤差(公尺)','定位狀態']];
-  detLogs().slice().sort((a,b)=>a.start-b.start).forEach(l=>(l.items&&l.items.length?l.items:[{name:'',qty:''}]).forEach(i=>r.push([ymd(l.start),hm(l.start),hm(l.end),h(l.punchMin),hm(l.effStart),hm(l.effEnd),h(l.effMin),i.name,i.qty,l.note||'',l.loc?l.loc.lat:'',l.loc?l.loc.lng:'',l.loc?l.loc.acc:'',l.loc?'已定位':(l.locErr?'未取得':'')])));
-  dl((u.name||'員工')+'-明細-'+detLabel(),r);
-};
-$('#expItems').onclick=()=>{
-  const u=curUser(),r=[['項目','完成數量合計','次數']];
-  itemTotals(detLogs()).forEach(([k,o])=>r.push([k,+o.q.toFixed(4),o.n]));
-  dl((u.name||'員工')+'-完成數量-'+detLabel(),r);
-};
+    /* 業務邏輯 */
+    function toggleFields() {
+        const cat = document.getElementById('category').value;
+        const isFabric = (cat === 'five' || cat === 'nine' || cat === 'fixed');
+        
+        document.getElementById('fabric-settings').style.display = isFabric ? 'flex' : 'none';
+        document.getElementById('lead-hem-group').style.display = isFabric ? 'flex' : 'none';
+        document.getElementById('fabric-height-group').style.display = (cat === 'fixed') ? 'block' : 'none';
+        document.getElementById('min-area-group').style.display = (cat === 'roll') ? 'block' : 'none';
+    }
 
-/* ---- 後台：員工管理 ---- */
-function renderMgr(){
-  $('#ul').innerHTML='<table><tr><th>姓名／帳號</th><th>類型</th><th>狀態</th><th></th></tr>'+users.map(u=>{
-    const adm=u.role==='admin',off=u.active===false;
-    return `<tr><td>${esc(u.name||'')}<div class="mu">${esc(u.username||'')}${adm?' · 管理者':''}</div></td>
-<td><select data-ty="${u.id}" style="width:auto">${Object.keys(TN).map(v=>`<option value="${v}"${(u.type||'regular')===v?' selected':''}>${TN[v]}</option>`).join('')}</select></td>
-<td>${off?'<span class="mu">已停用</span>':'使用中'}</td>
-<td><button class="lnk" data-rn="${u.id}">改名</button>${adm?'':` <button class="lnk" data-ac="${u.id}">${off?'啟用':'停用'}</button>`}</td></tr>`}).join('')+'</table>';
-  const U=id=>users.find(x=>x.id===id);
-  document.querySelectorAll('[data-ty]').forEach(el=>el.onchange=async()=>{await db.collection('users').doc(el.dataset.ty).update({type:el.value});loadAdmin()});
-  document.querySelectorAll('[data-rn]').forEach(b=>b.onclick=async()=>{const n=prompt('新的姓名',U(b.dataset.rn).name||'');if(n&&n.trim()){await db.collection('users').doc(b.dataset.rn).update({name:n.trim()});loadAdmin()}});
-  document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=async()=>{const u=U(b.dataset.ac);if(!confirm((u.active===false?'啟用 ':'停用 ')+u.name+'？'))return;await db.collection('users').doc(u.id).update({active:u.active===false});loadAdmin()});
-}
-let sec;
-$('#nb').onclick=async()=>{
-  const u=$('#nu').value.trim().toLowerCase(),n=$('#nn').value.trim(),p=$('#np').value;$('#ne').textContent='';
-  if(!/^[a-z0-9._-]+$/.test(u)||!n||p.length<6){$('#ne').textContent='帳號限英數、姓名必填、密碼至少 6 碼';return}
-  try{
-    sec=sec||firebase.initializeApp(firebaseConfig,'sec');
-    const c=await sec.auth().createUserWithEmailAndPassword(u+DOMAIN,p);
-    await db.collection('users').doc(c.user.uid).set({name:n,username:u,role:'staff',type:$('#nt').value,active:true});
-    await sec.auth().signOut();
-    $('#nu').value=$('#nn').value=$('#np').value='';$('#ne').textContent='已建立：'+n;loadAdmin();
-  }catch(e){$('#ne').textContent=e.code==='auth/email-already-in-use'?'此帳號已存在':'建立失敗：'+e.message}
-};
+    const fmt = (num) => new Intl.NumberFormat('en-US').format(num);
 
-/* ---- 後台：QR ---- */
-function drawChk(code){$('#chkqr').innerHTML=code?qrSvg('CHKIN:'+code):'<div style="color:#181818;font-size:14px;padding-top:80px">尚未產生</div>'}
-async function loadQR(){
-  try{$('#siteqr').innerHTML=qrSvg(location.origin+location.pathname)}catch(e){}
-  try{const d=await db.collection('config').doc('qr').get();drawChk(d.exists?d.data().code:null)}catch(e){$('#chke').textContent='讀取失敗：'+(e.code||e.message)}
-}
-$('#chkprint').onclick=()=>{document.body.classList.add('pq');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('pq'),500)},50)};
-$('#chkgen').onclick=async()=>{
-  if(!confirm('重新產生後，已張貼的舊檢查 QR 會立刻失效，需要重新列印張貼。確定繼續？'))return;
-  $('#chke').textContent='';
-  try{
-    const a=new Uint8Array(18);crypto.getRandomValues(a);
-    const code=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');
-    await db.collection('config').doc('qr').set({code,updated:Date.now()});drawChk(code);
-  }catch(e){$('#chke').textContent='產生失敗：'+(e.code||e.message)}
-};
+    function resetForm() {
+        hideNumpad();
+        document.getElementById('width').value = '';
+        document.getElementById('height').value = '';
+        document.getElementById('unit-price').value = '';
+        document.getElementById('extra-price').value = '0';
+        document.getElementById('multiplier').value = '2.0';
+        document.getElementById('track-price').value = '60';
+        document.getElementById('fabric-roll-h').value = '280';
+        document.getElementById('min-area').value = '15';
+        document.getElementById('add-lead-hem').checked = false;
+        
+        document.getElementById('result-card').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function calculate() {
+        hideNumpad();
+
+        const cat = document.getElementById('category').value;
+        const catSelect = document.getElementById('category');
+        const catName = catSelect.options[catSelect.selectedIndex].text;
+
+        const w_input = parseFloat(document.getElementById('width').value) || 0;
+        const unit_w = document.getElementById('unit-w').value;
+        const h_input = parseFloat(document.getElementById('height').value) || 0;
+        const unit_h = document.getElementById('unit-h').value;
+
+        const basePrice = parseFloat(document.getElementById('unit-price').value) || 0;
+        const extraPrice = parseFloat(document.getElementById('extra-price').value) || 0;
+        
+        const multi = parseFloat(document.getElementById('multiplier').value) || 0;
+        const trackPrice = parseFloat(document.getElementById('track-price').value) || 0;
+        const fabricRollH = parseFloat(document.getElementById('fabric-roll-h').value) || 280;
+        const minArea = parseFloat(document.getElementById('min-area').value) || 15;
+        
+        const isLeadHem = document.getElementById('add-lead-hem').checked;
+
+        if (w_input <= 0 || h_input <= 0 || basePrice <= 0) {
+            alert("請確實填寫「寬度」、「高度」與「基本單價」！");
+            return;
+        }
+
+        const unitPrice = basePrice + extraPrice;
+        let priceText = extraPrice > 0 ? `${basePrice} + ${extraPrice}(附加) = ${unitPrice}` : `${unitPrice}`;
+
+        let w_cm, h_cm, w_ft, h_ft;
+        let processText = `<span class="section-title">【尺寸解析】</span>\n`;
+
+        if (unit_w === 'cm') {
+            w_cm = w_input;
+            w_ft = Math.ceil((w_cm / 30.3) * 10) / 10;
+            processText += `寬度: ${w_cm}cm ➔ ${w_ft}尺\n`;
+        } else {
+            w_ft = w_input;
+            w_cm = Math.round(w_ft * 30.3);
+            processText += `寬度: ${w_ft}尺 ➔ ${w_cm}cm\n`;
+        }
+
+        if (unit_h === 'cm') {
+            h_cm = h_input;
+            h_ft = Math.ceil((h_cm / 30.3) * 10) / 10;
+            processText += `高度: ${h_cm}cm ➔ ${h_ft}尺\n`;
+        } else {
+            h_ft = h_input;
+            h_cm = Math.round(h_ft * 30.3);
+            processText += `高度: ${h_ft}尺 ➔ ${h_cm}cm\n`;
+        }
+
+        processText += `單價計算: ${priceText}\n\n`;
+
+        let total = 0;
+
+        if (cat === 'roll') {
+            let area = Math.ceil(w_ft * h_ft);
+            let finalArea = Math.max(area, minArea);
+            total = finalArea * unitPrice;
+            processText += `<span class="section-title">【才數計算 (捲材)】</span>\n${w_ft} × ${h_ft} = ${area}才 (進位後)\n防呆設定: 最低 ${minArea}才\n計價才數: ${finalArea}才\n\n總價: ${finalArea}才 × ${unitPrice}元 = ${fmt(total)}元`;
+        } else if (cat === 'door') {
+            let h_door_ceil = Math.ceil(h_ft);
+            let h_door = Math.max(7, h_door_ceil);
+            let area = Math.ceil(w_ft * h_door);
+            let finalArea = Math.max(area, 20);
+            total = finalArea * unitPrice;
+            processText += `<span class="section-title">【高度陷阱 (拉門)】</span>\n高 ${h_ft}尺 ➔ 進位至 ${h_door_ceil}尺\n最低7尺防呆 ➔ 計價高: ${h_door}尺\n\n<span class="section-title">【才數計算】</span>\n${w_ft} × ${h_door} = ${area}才 (進位後)\n防呆設定: 最低 20才\n計價才數: ${finalArea}才\n\n總價: ${finalArea}才 × ${unitPrice}元 = ${fmt(total)}元`;
+        } else {
+            let track_ft = Math.max(5, Math.ceil(w_ft));
+            let totalTrack = track_ft * trackPrice;
+            processText += `<span class="section-title">【軌道計算】</span>\n寬度進位: ${Math.ceil(w_ft)}尺 (低消5尺)\n計價軌道: ${track_ft}尺\n軌道總價: ${track_ft}尺 × ${trackPrice}元 = ${fmt(totalTrack)}元\n\n`;
+
+            let totalFabPrice = 0;
+
+            if (cat === 'five') {
+                let panels = Math.ceil((w_ft * multi) / 5);
+                let h_fab = Math.ceil(h_ft) + 1; 
+                let totalFab = Math.ceil(panels * h_fab);
+                totalFabPrice = totalFab * unitPrice;
+                
+                processText += `<span class="section-title">【布料計算 (五尺布)】</span>\n所需幅數: (${w_ft} × ${multi}) ÷ 5 ➔ 無條件進位 ${panels}幅\n計價高度: ${Math.ceil(h_ft)} + 1尺(損耗) = ${h_fab}尺\n總尺數: ${panels}幅 × ${h_fab}尺 = ${totalFab}尺\n布料總價: ${totalFab}尺 × ${unitPrice}元 = ${fmt(totalFabPrice)}元\n\n`;
+            } else if (cat === 'nine') {
+                let totalFab = Math.ceil(w_ft * multi);
+                totalFabPrice = totalFab * unitPrice;
+                
+                processText += `<span class="section-title">【布料計算 (九呎布)】</span>\n總尺數: ${w_ft} × ${multi}倍 ➔ 無條件進位 ${totalFab}尺\n布料總價: ${totalFab}尺 × ${unitPrice}元 = ${fmt(totalFabPrice)}元\n\n`;
+            } else if (cat === 'fixed') {
+                let widthHint = (unit_w === 'cm') ? w_cm : `${w_ft}尺轉換為 ${w_cm}cm`;
+                let panels = Math.ceil((w_cm * multi) / fabricRollH);
+                let h_fab = Math.ceil(h_ft) + 1; 
+                let totalFab = Math.ceil(panels * h_fab);
+                totalFabPrice = totalFab * unitPrice;
+                
+                processText += `<span class="section-title">【布料計算 (定寬/橫車)】</span>\n所需幅數: (${widthHint} × ${multi}) ÷ ${fabricRollH}cm(布高) ➔ 無條件進位 ${panels}幅\n計價高度: ${Math.ceil(h_ft)} + 1尺(損耗) = ${h_fab}尺\n總尺數: ${panels}幅 × ${h_fab}尺 = ${totalFab}尺\n布料總價: ${totalFab}尺 × ${unitPrice}元 = ${fmt(totalFabPrice)}元\n\n`;
+            }
+
+            let leadHemPrice = 0;
+            if (isLeadHem) {
+                let lead_ft = Math.ceil(w_ft * multi);
+                leadHemPrice = lead_ft * 30;
+                processText += `<span class="section-title">【鉛條計算】</span>\n鉛條長度: ${w_ft}尺 × ${multi}倍 ➔ 進位 ${lead_ft}尺\n鉛條總價: ${lead_ft}尺 × 30元 = ${fmt(leadHemPrice)}元\n\n`;
+            }
+
+            total = totalFabPrice + totalTrack + leadHemPrice;
+
+            let finalSummary = `最終總價: 布 ${fmt(totalFabPrice)} + 軌 ${fmt(totalTrack)}`;
+            if (isLeadHem) finalSummary += ` + 鉛 ${fmt(leadHemPrice)}`;
+            finalSummary += ` = ${fmt(total)}元`;
+
+            processText += finalSummary;
+        }
+
+        const resCard = document.getElementById('result-card');
+        resCard.style.display = 'block';
+        document.getElementById('result-total').innerText = `NT$ ${fmt(total)}`;
+        document.getElementById('result-details').innerHTML = processText;
+
+        saveHistory(catName, w_input, unit_w, h_input, unit_h, total, processText);
+        
+        setTimeout(() => resCard.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    }
+
+    /* --- 歷史紀錄面板邏輯 --- */
+    function openHistory() {
+        hideNumpad();
+        document.getElementById('history-modal').classList.add('active');
+        renderHistory();
+    }
+
+    function closeHistory() {
+        document.getElementById('history-modal').classList.remove('active');
+    }
+
+    function saveHistory(category, w, uW, h, uH, total, details) {
+        const now = new Date();
+        const timeStr = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        
+        const newRecord = {
+            id: Date.now(),
+            time: timeStr,
+            category: category,
+            sizeStr: `寬 ${w}${uW} × 高 ${h}${uH}`,
+            total: total,
+            details: details
+        };
+
+        historyRecords.unshift(newRecord);
+        if (historyRecords.length > 15) historyRecords.pop(); // 保留 15 筆
+
+        localStorage.setItem('ousheng_records', JSON.stringify(historyRecords));
+    }
+
+    function loadHistory() {
+        const saved = localStorage.getItem('ousheng_records');
+        if (saved) historyRecords = JSON.parse(saved);
+    }
+
+    function renderHistory() {
+        const list = document.getElementById('history-list');
+        list.innerHTML = '';
+
+        if (historyRecords.length === 0) {
+            list.innerHTML = '<div class="history-empty">目前還沒有任何計價紀錄喔！</div>';
+            return;
+        }
+
+        historyRecords.forEach(record => {
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            
+            const cleanDetails = record.details.replace(/<span class="section-title">/g, '').replace(/<\/span>/g, '');
+
+            item.innerHTML = `
+                <div class="history-header">
+                    <div>
+                        <div class="history-category">${record.category}</div>
+                        <div class="history-time">${record.time}</div>
+                    </div>
+                    <div class="history-total">NT$ ${fmt(record.total)}</div>
+                </div>
+                <div class="history-size">${record.sizeStr}</div>
+                <button class="history-details-btn" onclick="toggleDetails(${record.id})">👀 查看詳細算式</button>
+                <div class="history-details-content" id="details-${record.id}">${cleanDetails}</div>
+            `;
+            list.appendChild(item);
+        });
+    }
+
+    function toggleDetails(id) {
+        const detailDiv = document.getElementById(`details-${id}`);
+        detailDiv.style.display = (detailDiv.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function clearHistory() {
+        if (confirm("確定要清空所有的歷史紀錄嗎？")) {
+            historyRecords = [];
+            localStorage.removeItem('ousheng_records');
+            renderHistory();
+        }
+    }
 </script>
+
 </body>
 </html>
